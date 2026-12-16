@@ -1,11 +1,28 @@
-# LOCALZ — AI-Powered Local Review Verification Platform
+<div align="center">
+  <img src="docs/localz-banner.jpg" alt="LOCALZ — AI-Powered Local Review Verification Platform" width="100%" />
 
-LOCALZ helps users discover verified local places (hotels, gyms, PGs/hostels, restaurants, schools, and neighborhoods) using AI-assisted review risk assessment, explainable contributor trust scores, and centralized moderation.
+  <h1>LOCALZ</h1>
+  <p><strong>AI-Powered Local Review Verification Platform</strong></p>
+  <p>
+    Discover trustworthy hotels, gyms, PGs/hostels, restaurants, schools, and neighborhoods through AI-assisted review moderation, explainable contributor trust scores, and centralized verification.
+  </p>
+</div>
+
+---
+
+## Key Features
+
+- **Real Authentication & Role-Based Access Control:** Supabase Auth with protected user routes (`ProtectedRoute`) and admin-only moderation routes (`AdminRoute`).
+- **AI & Heuristic Review Verification:** Server-side Gemini risk assessment (when `GEMINI_API_KEY` is configured in Supabase Secrets) paired with a deterministic heuristic analyzer for spam links, repetitive wording, extreme generic templates, and Jaccard near-duplicate detection.
+- **Explainable Contributor Trust Score:** Transparent `0–100` score computed from moderation outcomes (approved submissions, consistency bonus, flagged/rejected penalties).
+- **Nearby Places & Community Reviews:** Geolocation discovery, category & dietary filters, Haversine distance sorting, EXIF/GPS photo metadata checks, and live review history.
+- **Centralized Admin Moderation Panel:** Live metrics, flagged/pending review queue, Approve/Flag/Reject controls, and user management.
 
 ## Tech Stack
-- **Frontend:** React 18, TypeScript, Vite, React Router 7, Tailwind CSS 4, Motion, Recharts, Sonner
-- **Backend / Auth / Database:** Supabase Auth, Supabase Edge Functions (Hono on Deno), PostgreSQL (migrations in `Clgproject2622-main/supabase/migrations/`)
-- **AI Moderation:** Server-side Gemini API integration (when `GEMINI_API_KEY` is set in Supabase Edge Function secrets) with deterministic rule-based heuristic fallback (`Clgproject2622-main/src/app/utils/reviewModeration.ts`)
+
+- **Frontend:** React 18, TypeScript, Vite 6, React Router 7, Tailwind CSS 4, Motion, Recharts, Sonner
+- **Backend & Database:** Supabase Auth, Supabase Edge Functions (Hono on Deno), PostgreSQL (`Clgproject2622-main/supabase/migrations/`)
+- **Hosting Config:** Vercel SPA rewrite configured in [`vercel.json`](./vercel.json)
 
 ## Local Setup
 
@@ -15,13 +32,10 @@ LOCALZ helps users discover verified local places (hotels, gyms, PGs/hostels, re
    ```
 
 2. **Configure environment variables**
-   Copy `.env.example` to `.env.local` (gitignored) and set your Supabase project credentials:
    ```sh
    cp .env.example .env.local
    ```
-   Set:
-   - `VITE_SUPABASE_PROJECT_ID`
-   - `VITE_SUPABASE_ANON_KEY`
+   Set `VITE_SUPABASE_PROJECT_ID` and `VITE_SUPABASE_ANON_KEY` in `.env.local`.
 
 3. **Run development server**
    ```sh
@@ -36,14 +50,20 @@ LOCALZ helps users discover verified local places (hotels, gyms, PGs/hostels, re
    npm run build
    ```
 
-## Supabase Backend Setup (Dashboard / CLI)
+## Deploying to Vercel
 
-1. **Apply SQL Migrations** (in Supabase Dashboard -> SQL Editor, run in order):
+This repository includes [`vercel.json`](./vercel.json) (`framework: "vite"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`, and SPA fallback rewrites).
+In Vercel project settings, set the environment variables:
+- `VITE_SUPABASE_PROJECT_ID`
+- `VITE_SUPABASE_ANON_KEY`
+
+## Supabase Backend Setup
+
+1. **Apply SQL Migrations** (in **Supabase Dashboard → SQL Editor**, run in order):
    - `Clgproject2622-main/supabase/migrations/20260513000001_initial_schema.sql`
    - `Clgproject2622-main/supabase/migrations/20260513000002_seed_data.sql`
    - `Clgproject2622-main/supabase/migrations/20260513000003_ai_moderation_and_notifications.sql`
-2. **Deploy Updated Edge Function** (`Clgproject2622-main/supabase/functions/server/index.tsx`):
-   - Deploy function `make-server-5bf721dd` to your Supabase project (`supabase functions deploy make-server-5bf721dd`).
-   - Optionally set `GEMINI_API_KEY` in **Supabase Dashboard -> Edge Functions -> Secrets** to enable live Gemini AI risk assessment alongside the heuristic fallback.
-3. **Create an Admin Account:**
-   - Sign up via the app, then set `role = 'admin'` in `public.profiles` (SQL) or in Supabase Auth user metadata (`{"role": "admin"}`) and KV profile.
+2. **Deploy Edge Function** (`Clgproject2622-main/supabase/functions/server/index.tsx`):
+   - Deploy `make-server-5bf721dd` and optionally add `GEMINI_API_KEY` under **Edge Functions → Secrets**.
+3. **Promote an Admin User:**
+   - Sign up in the app, then set `role = 'admin'` in `public.profiles` / Supabase Auth `user_metadata`.
