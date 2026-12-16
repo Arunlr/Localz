@@ -6,6 +6,9 @@
   <p>
     Discover trustworthy hotels, gyms, PGs/hostels, restaurants, schools, and neighborhoods through AI-assisted review moderation, explainable contributor trust scores, and centralized verification.
   </p>
+  <p>
+    <strong>Live Demo:</strong> <a href="https://localz-taupe.vercel.app">https://localz-taupe.vercel.app</a>
+  </p>
 </div>
 
 ---
@@ -51,6 +54,8 @@
    ```
 
 ## Deploying to Vercel
+
+Live production deployment: **https://localz-taupe.vercel.app**
 
 This repository includes [`vercel.json`](./vercel.json) (`framework: "vite"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`, and SPA fallback rewrites).
 In Vercel project settings, set the environment variables:
