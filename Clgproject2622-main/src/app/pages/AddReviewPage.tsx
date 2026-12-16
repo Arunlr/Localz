@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { PhotoUploadWithLocation } from '../components/PhotoUploadWithLocation';
-import { Star, MapPin, Upload, CheckCircle, ArrowLeft, AlertCircle, Sparkles, Award, TrendingUp, Camera, Zap, Coins, PartyPopper } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ReviewGuidelinesCard } from '../components/review/ReviewGuidelinesCard';
+import { ReviewSuccessModal } from '../components/review/ReviewSuccessModal';
+import { Star, MapPin, Upload, CheckCircle, ArrowLeft, AlertCircle, Sparkles, Award, TrendingUp, Camera, Zap } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export function AddReviewPage() {
   const navigate = useNavigate();
@@ -767,273 +769,25 @@ export function AddReviewPage() {
             </div>
           </motion.form>
 
-          {/* Help Text */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.6 }}
-            className="mt-8 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6"
-          >
-            <h3 className="font-bold text-white mb-4 flex items-center gap-2 text-lg">
-              <AlertCircle className="w-6 h-6 text-purple-400" />
-              Review Guidelines
-            </h3>
-            <ul className="space-y-3 text-gray-300">
-              <li className="flex items-start gap-3">
-                <span className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                </span>
-                <span>Be honest and specific about your experience</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                </span>
-                <span>Include relevant details about location, service, and facilities</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                </span>
-                <span>Upload clear, recent photos to support your review</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <span className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <CheckCircle className="w-4 h-4 text-purple-400" />
-                </span>
-                <span>Avoid offensive language or personal attacks</span>
-              </li>
-            </ul>
-          </motion.div>
+          <ReviewGuidelinesCard />
         </div>
       </div>
 
       <Footer />
 
-      {/* Success Modal */}
-      <AnimatePresence>
-        {showSuccessModal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            onClick={() => {
-              setShowSuccessModal(false);
-              navigate('/dashboard');
-            }}
-          >
-            {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/80 backdrop-blur-md" />
-            
-            {/* Modal Content */}
-            <motion.div
-              initial={{ scale: 0.5, y: 100 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.5, y: 100 }}
-              transition={{ type: "spring", duration: 0.6 }}
-              className="relative max-w-lg w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Glow Effect */}
-              <motion.div
-                className="absolute -inset-4 bg-gradient-to-r from-purple-500/30 via-blue-500/30 to-indigo-500/30 blur-3xl rounded-3xl"
-                animate={{
-                  opacity: [0.5, 0.8, 0.5],
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                }}
-              />
-
-              <div className="relative bg-gradient-to-br from-gray-900/95 via-purple-900/95 to-gray-900/95 backdrop-blur-2xl border-2 border-white/20 rounded-3xl p-8 md:p-10 shadow-2xl overflow-hidden">
-                {/* Confetti Particles */}
-                {Array.from({ length: 20 }).map((_, i) => (
-                  <motion.div
-                    key={i}
-                    className="absolute w-2 h-2 rounded-full"
-                    style={{
-                      background: ['#8b5cf6', '#6366f1', '#06b6d4', '#10b981', '#f59e0b'][i % 5],
-                      left: `${Math.random() * 100}%`,
-                      top: `${Math.random() * 100}%`,
-                    }}
-                    animate={{
-                      y: [-20, 100],
-                      x: [0, (Math.random() - 0.5) * 100],
-                      rotate: [0, 360],
-                      opacity: [1, 0],
-                    }}
-                    transition={{
-                      duration: 2 + Math.random() * 2,
-                      repeat: Infinity,
-                      delay: Math.random() * 2,
-                    }}
-                  />
-                ))}
-
-                {/* Success Icon */}
-                <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-                  className="flex justify-center mb-6"
-                >
-                  <div className="relative">
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-purple-500 to-blue-500 blur-2xl rounded-full opacity-50"
-                      animate={{
-                        scale: [1, 1.3, 1],
-                        opacity: [0.5, 0.8, 0.5],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                      }}
-                    />
-                    <div className="relative w-24 h-24 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center shadow-2xl">
-                      <CheckCircle className="w-14 h-14 text-white" strokeWidth={3} />
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Success Text */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                  className="text-center mb-8"
-                >
-                  <h2 className="text-4xl font-black text-white mb-3">
-                    <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-                      Successfully Uploaded!
-                    </span>
-                  </h2>
-                  <p className="text-lg text-gray-300 mb-2">
-                    Your review has been successfully uploaded
-                  </p>
-                  <p className="text-sm text-gray-400">
-                    Thank you for sharing your valuable experience
-                  </p>
-                </motion.div>
-
-                {/* Credits Earned */}
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.6, type: "spring" }}
-                  className="relative mb-8"
-                >
-                  <motion.div
-                    className="absolute -inset-2 bg-gradient-to-r from-purple-500/30 via-blue-500/30 to-indigo-500/30 blur-xl rounded-2xl"
-                    animate={{
-                      opacity: [0.5, 0.8, 0.5],
-                    }}
-                    transition={{
-                      duration: 1.5,
-                      repeat: Infinity,
-                    }}
-                  />
-                  
-                  <div className="relative bg-gradient-to-br from-purple-500/20 to-blue-500/20 backdrop-blur-sm border-2 border-purple-500/40 rounded-2xl p-6">
-                    <div className="flex items-center justify-center gap-4">
-                      <motion.div
-                        animate={{
-                          rotate: [0, 10, -10, 0],
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                          duration: 0.5,
-                          repeat: Infinity,
-                          repeatDelay: 2,
-                        }}
-                      >
-                        <Coins className="w-12 h-12 text-purple-300" strokeWidth={2.5} />
-                      </motion.div>
-                      
-                      <div className="text-center">
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          transition={{ delay: 0.8, type: "spring", stiffness: 300 }}
-                          className="text-6xl font-black"
-                        >
-                          <span className="bg-gradient-to-r from-purple-300 via-blue-300 to-indigo-300 bg-clip-text text-transparent">
-                            +10
-                          </span>
-                        </motion.div>
-                        <p className="text-lg font-bold text-purple-300 -mt-1">Credits Earned!</p>
-                      </div>
-
-                      <motion.div
-                        animate={{
-                          rotate: [0, -10, 10, 0],
-                          scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                          duration: 0.5,
-                          repeat: Infinity,
-                          repeatDelay: 2,
-                          delay: 0.25,
-                        }}
-                      >
-                        <Sparkles className="w-12 h-12 text-blue-300" strokeWidth={2.5} />
-                      </motion.div>
-                    </div>
-                    
-                    <motion.p
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 1 }}
-                      className="text-center text-sm text-gray-300 mt-4"
-                    >
-                      Your contribution helps the community make better decisions!
-                    </motion.p>
-                  </div>
-                </motion.div>
-
-                {/* Action Buttons */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.2 }}
-                  className="flex flex-col sm:flex-row gap-3"
-                >
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => {
-                      setShowSuccessModal(false);
-                      navigate('/dashboard');
-                    }}
-                    className="flex-1 px-6 py-4 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl font-bold shadow-lg shadow-green-600/30 hover:shadow-xl hover:shadow-green-600/50 transition-all flex items-center justify-center gap-2"
-                  >
-                    <CheckCircle className="w-5 h-5" />
-                    Go to Dashboard
-                  </motion.button>
-                  
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => {
-                      setShowSuccessModal(false);
-                      // Reset form
-                      setFormData({ placeName: '', placeType: '', city: '', address: '', review: '' });
-                      setRating(0);
-                      setPhotos([null, null, null]);
-                    }}
-                    className="flex-1 px-6 py-4 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold border border-white/20 transition-all flex items-center justify-center gap-2"
-                  >
-                    <Sparkles className="w-5 h-5" />
-                    Add Another
-                  </motion.button>
-                </motion.div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ReviewSuccessModal
+        isOpen={showSuccessModal}
+        onGoToDashboard={() => {
+          setShowSuccessModal(false);
+          navigate('/dashboard');
+        }}
+        onAddAnother={() => {
+          setShowSuccessModal(false);
+          setFormData({ placeName: '', placeType: '', city: '', address: '', review: '' });
+          setRating(0);
+          setPhotos([null, null, null]);
+        }}
+      />
     </div>
   );
 }

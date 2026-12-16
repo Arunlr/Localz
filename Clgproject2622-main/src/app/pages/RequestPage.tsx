@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, MapPin, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 
 export function RequestPage() {
   const navigate = useNavigate();
@@ -47,47 +48,51 @@ export function RequestPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    // Simulate API call
+
     setTimeout(() => {
       setIsSubmitting(false);
-      alert('Request submitted successfully! You will be redirected to your dashboard.');
+      toast.success('Verification request submitted! Redirecting to dashboard...');
       navigate('/dashboard');
-    }, 1500);
+    }, 1000);
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100">
       <Navbar />
-      
-      <div className="flex-1 bg-gray-50 py-12">
+
+      <div className="flex-1 py-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-lg shadow-md p-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Request Verification</h1>
-            <p className="text-gray-600 mb-8">
-              Fill in the details below and we'll assign a trusted local to verify this location for you.
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-8">
+            <div className="inline-flex items-center gap-2 bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
+              <Sparkles className="w-3.5 h-3.5" />
+              LOCALZ Request
+            </div>
+            <h1 className="text-3xl font-black text-white mb-2">Request Verification</h1>
+            <p className="text-slate-300 mb-8">
+              Fill in the details below and we&apos;ll assign a trusted local to verify this location for you.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* City */}
               <div>
-                <label htmlFor="city" className="block font-medium text-gray-900 mb-2">
+                <label htmlFor="city" className="block font-medium text-slate-200 mb-2">
                   City *
                 </label>
-                <input
-                  type="text"
-                  id="city"
-                  required
-                  value={formData.city}
-                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  placeholder="e.g., Mumbai, Bangalore, Delhi"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-indigo-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    id="city"
+                    required
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="e.g., Mumbai, Bangalore, Delhi"
+                    className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/15 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
+                  />
+                </div>
               </div>
 
-              {/* Place Type */}
               <div>
-                <label htmlFor="placeType" className="block font-medium text-gray-900 mb-2">
+                <label htmlFor="placeType" className="block font-medium text-slate-200 mb-2">
                   Place Type *
                 </label>
                 <select
@@ -95,7 +100,7 @@ export function RequestPage() {
                   required
                   value={formData.placeType}
                   onChange={(e) => setFormData({ ...formData, placeType: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 bg-slate-900/90 border border-white/15 rounded-xl text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
                 >
                   <option value="">Select a type</option>
                   {placeTypes.map(type => (
@@ -104,9 +109,8 @@ export function RequestPage() {
                 </select>
               </div>
 
-              {/* Place Name */}
               <div>
-                <label htmlFor="placeName" className="block font-medium text-gray-900 mb-2">
+                <label htmlFor="placeName" className="block font-medium text-slate-200 mb-2">
                   Place Name *
                 </label>
                 <input
@@ -116,13 +120,12 @@ export function RequestPage() {
                   value={formData.placeName}
                   onChange={(e) => setFormData({ ...formData, placeName: e.target.value })}
                   placeholder="e.g., ABC PG, XYZ Hotel"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 bg-white/10 border border-white/15 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
                 />
               </div>
 
-              {/* Address */}
               <div>
-                <label htmlFor="address" className="block font-medium text-gray-900 mb-2">
+                <label htmlFor="address" className="block font-medium text-slate-200 mb-2">
                   Address
                 </label>
                 <textarea
@@ -131,50 +134,52 @@ export function RequestPage() {
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Full address or Google Maps link"
                   rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-3 bg-white/10 border border-white/15 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none"
                 />
               </div>
 
-              {/* Priorities */}
               <div>
-                <label className="block font-medium text-gray-900 mb-3">
+                <label className="block font-medium text-slate-200 mb-2">
                   Verification Priorities
                 </label>
-                <p className="text-sm text-gray-600 mb-4">Select what matters most to you</p>
+                <p className="text-sm text-slate-400 mb-4">Select what matters most to you</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {priorityOptions.map(priority => (
-                    <label
-                      key={priority}
-                      className="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={formData.priorities.includes(priority)}
-                        onChange={() => handlePriorityToggle(priority)}
-                        className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                      />
-                      <span className="ml-3 text-gray-900">{priority}</span>
-                      {formData.priorities.includes(priority) && (
-                        <CheckCircle className="w-4 h-4 text-blue-600 ml-auto" />
-                      )}
-                    </label>
-                  ))}
+                  {priorityOptions.map(priority => {
+                    const checked = formData.priorities.includes(priority);
+                    return (
+                      <label
+                        key={priority}
+                        className={`flex items-center p-3 border rounded-xl cursor-pointer transition-all ${
+                          checked
+                            ? 'bg-indigo-500/20 border-indigo-400/50 text-white'
+                            : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handlePriorityToggle(priority)}
+                          className="w-4 h-4 accent-indigo-500 rounded"
+                        />
+                        <span className="ml-3 text-sm">{priority}</span>
+                        {checked && <CheckCircle className="w-4 h-4 text-indigo-400 ml-auto" />}
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Pricing Info */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <h3 className="font-semibold text-blue-900 mb-2">Pricing</h3>
-                <p className="text-blue-800 text-sm">
+              <div className="bg-indigo-500/15 border border-indigo-400/30 rounded-2xl p-4">
+                <h3 className="font-semibold text-indigo-200 mb-1">Pricing</h3>
+                <p className="text-indigo-100/80 text-sm">
                   Standard Verification: ₹299 | Express (6 hours): ₹499
                 </p>
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-3 rounded-lg font-semibold transition-colors"
+                className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white py-3.5 rounded-xl font-bold transition-all shadow-lg shadow-indigo-500/25"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Request'}
               </button>

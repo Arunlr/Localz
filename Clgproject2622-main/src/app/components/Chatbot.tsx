@@ -36,7 +36,7 @@ export function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: "Hi there! ⚡ I'm your Locals.com assistant. How can I help you today?",
+      text: "Hi there! ⚡ I'm your LOCALZ assistant. How can I help you today?",
       sender: 'bot',
       timestamp: new Date(),
     },
@@ -65,12 +65,13 @@ export function Chatbot() {
     return botResponses.default;
   };
 
-  const handleSendMessage = () => {
-    if (!inputValue.trim()) return;
+  const sendMessageText = (textToSend: string) => {
+    const trimmed = textToSend.trim();
+    if (!trimmed) return;
 
     const userMessage: Message = {
       id: Date.now().toString(),
-      text: inputValue,
+      text: trimmed,
       sender: 'user',
       timestamp: new Date(),
     };
@@ -83,18 +84,21 @@ export function Chatbot() {
     setTimeout(() => {
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: getBotResponse(inputValue),
+        text: getBotResponse(trimmed),
         sender: 'bot',
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, botMessage]);
       setIsTyping(false);
-    }, 1000 + Math.random() * 1000);
+    }, 600);
+  };
+
+  const handleSendMessage = () => {
+    sendMessageText(inputValue);
   };
 
   const handleQuickQuestion = (question: string) => {
-    setInputValue(question);
-    setTimeout(() => handleSendMessage(), 100);
+    sendMessageText(question);
   };
 
   return (
@@ -135,7 +139,7 @@ export function Chatbot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 100, scale: 0.8 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-6 right-6 z-50 w-96 h-[600px] bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-indigo-200"
+            className="fixed bottom-6 right-6 z-50 w-96 h-[600px] bg-slate-900/95 backdrop-blur-xl rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-white/15"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-indigo-600 to-blue-600 p-4 flex items-center justify-between">
@@ -144,7 +148,7 @@ export function Chatbot() {
                   <Shield className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-white">Locals Assistant</h3>
+                  <h3 className="font-semibold text-white">LOCALZ Assistant</h3>
                   <div className="flex items-center gap-1">
                     <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
                     <span className="text-xs text-white/90">Online</span>
@@ -160,7 +164,7 @@ export function Chatbot() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-indigo-50/50 to-white">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-950/60">
               {messages.map((message) => (
                 <motion.div
                   key={message.id}
@@ -172,7 +176,7 @@ export function Chatbot() {
                     className={`max-w-[80%] rounded-2xl px-4 py-2 ${
                       message.sender === 'user'
                         ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white'
-                        : 'bg-white border border-indigo-200'
+                        : 'bg-white/10 text-slate-100 border border-white/15'
                     }`}
                   >
                     <p className="text-sm">{message.text}</p>
@@ -197,7 +201,7 @@ export function Chatbot() {
                   animate={{ opacity: 1, y: 0 }}
                   className="flex justify-start"
                 >
-                  <div className="bg-white border border-indigo-200 rounded-2xl px-4 py-3">
+                  <div className="bg-white/10 border border-white/15 rounded-2xl px-4 py-3">
                     <div className="flex gap-1">
                       <motion.div
                         className="w-2 h-2 bg-indigo-600 rounded-full"
@@ -224,14 +228,14 @@ export function Chatbot() {
 
             {/* Quick Questions */}
             {messages.length === 1 && (
-              <div className="px-4 py-2 border-t border-indigo-100 bg-white">
-                <p className="text-xs text-gray-500 mb-2">Quick questions:</p>
+              <div className="px-4 py-2 border-t border-white/10 bg-slate-900">
+                <p className="text-xs text-slate-400 mb-2">Quick questions:</p>
                 <div className="flex flex-wrap gap-2">
                   {quickQuestions.map((question, index) => (
                     <button
                       key={index}
                       onClick={() => handleQuickQuestion(question)}
-                      className="text-xs px-3 py-1.5 rounded-full bg-gradient-to-r from-indigo-100 to-blue-100 text-indigo-700 hover:from-indigo-200 hover:to-blue-200 transition-all"
+                      className="text-xs px-3 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/30 transition-all"
                     >
                       {question}
                     </button>
@@ -241,15 +245,15 @@ export function Chatbot() {
             )}
 
             {/* Input */}
-            <div className="p-4 border-t border-indigo-100 bg-white">
+            <div className="p-4 border-t border-white/10 bg-slate-900">
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder="Type your message..."
-                  className="flex-1 px-4 py-2 rounded-full border border-indigo-200 focus:outline-none focus:border-indigo-600 transition-colors"
+                  className="flex-1 px-4 py-2 rounded-full bg-white/10 border border-white/15 text-white placeholder-slate-400 focus:outline-none focus:border-indigo-400 transition-colors"
                 />
                 <button
                   onClick={handleSendMessage}

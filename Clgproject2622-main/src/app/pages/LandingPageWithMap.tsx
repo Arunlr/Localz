@@ -50,11 +50,19 @@ export function LandingPageWithMap() {
   }, []);
 
   const handleSearch = () => {
-    navigate('/request');
+    const selected = popularCities.find((c) => c.name === selectedCity);
+    navigate('/nearby', {
+      state: {
+        searchQuery,
+        selectedCity,
+        latitude: selected?.lat ?? 12.9716,
+        longitude: selected?.lon ?? 77.5946,
+      },
+    });
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
       <Navbar />
       
       {/* Hero Section with Map Background */}
@@ -312,301 +320,134 @@ export function LandingPageWithMap() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              {/* Cafe Card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.4 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="group relative cursor-pointer"
-                onClick={() => navigate('/nearby')}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-indigo-500/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-2xl" />
-                
-                <div className="relative bg-white/95 backdrop-blur-sm rounded-2xl overflow-hidden shadow-xl border-2 border-purple-200 group-hover:border-purple-400 transition-all">
-                  <div className="absolute top-3 right-3 z-20 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-2.5 py-1 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    VERIFIED
-                  </div>
+              {[
+                {
+                  title: 'The Tech Hub Cafe',
+                  category: 'Cafe',
+                  icon: Coffee,
+                  area: 'Indiranagar',
+                  rating: '4.9',
+                  reviews: 156,
+                  note: 'Great WiFi & workspace setup',
+                  price: '₹200-400 per person',
+                  image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&auto=format&fit=crop',
+                  type: 'cafe',
+                },
+                {
+                  title: 'PowerFit Wellness',
+                  category: 'Gym',
+                  icon: Dumbbell,
+                  area: 'Koramangala',
+                  rating: '4.7',
+                  reviews: 203,
+                  note: 'Modern equipment & clean facilities',
+                  price: '₹1,500/month',
+                  image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&auto=format&fit=crop',
+                  type: 'gym',
+                },
+                {
+                  title: 'HSR Layout',
+                  category: 'Area',
+                  icon: Home,
+                  area: 'South Bangalore',
+                  rating: '4.8',
+                  reviews: 187,
+                  note: 'Safe area with great connectivity',
+                  price: '₹15K-30K rent',
+                  image: 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=400&auto=format&fit=crop',
+                  type: 'neighborhood',
+                },
+                {
+                  title: 'Zenith Stays',
+                  category: 'Hotel',
+                  icon: Home,
+                  area: 'Whitefield',
+                  rating: '4.6',
+                  reviews: 142,
+                  note: 'Clean rooms & excellent service',
+                  price: '₹2,500/night',
+                  image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&auto=format&fit=crop',
+                  type: 'hotel',
+                },
+              ].map((place, index) => {
+                const CategoryIcon = place.icon;
+                return (
+                  <motion.div
+                    key={place.title}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ delay: 0.4 + index * 0.1 }}
+                    whileHover={{ y: -8, scale: 1.02 }}
+                    className="group relative cursor-pointer"
+                    onClick={() => navigate('/nearby', { state: { selectedType: place.type } })}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-indigo-500/20 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-2xl" />
 
-                  <div className="relative h-40 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&auto=format&fit=crop"
-                      alt="Modern Cafe"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1.5">
-                      <Coffee className="w-3 h-3 text-purple-600" />
-                      <span className="text-xs font-bold text-gray-900">Cafe</span>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                      <span className="text-xs font-bold text-green-600 uppercase">Verified Today</span>
-                    </div>
-                    
-                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
-                      The Tech Hub Cafe
-                    </h3>
-                    
-                    <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-                      <MapPin className="w-3 h-3" />
-                      <span>Indiranagar</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs font-bold text-gray-900">4.9</span>
+                    <div className="relative bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden shadow-xl border border-white/15 group-hover:border-indigo-400/50 transition-all">
+                      <div className="absolute top-3 right-3 z-20 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-2.5 py-1 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
+                        <CheckCircle className="w-3 h-3" />
+                        VERIFIED
                       </div>
-                      <span className="text-xs text-gray-500">156 reviews</span>
-                    </div>
 
-                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-2 mb-3">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <TrendingUp className="w-3 h-3 text-purple-600" />
-                        <span className="text-xs font-bold text-purple-900">Locally Verified</span>
+                      <div className="relative h-40 overflow-hidden">
+                        <img
+                          src={place.image}
+                          alt={place.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 to-transparent" />
+                        <div className="absolute bottom-2 left-2 bg-slate-900/90 border border-white/15 backdrop-blur-sm px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                          <CategoryIcon className="w-3 h-3 text-indigo-400" />
+                          <span className="text-xs font-bold text-white">{place.category}</span>
+                        </div>
                       </div>
-                      <p className="text-xs text-gray-700 mb-1.5">
-                        Great WiFi & workspace setup
-                      </p>
-                      <div className="text-xs text-gray-600">
-                        <span className="text-purple-600 font-black">₹200-400 per person</span>
-                      </div>
-                    </div>
 
-                    <button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-md">
-                      <CheckCircle className="w-3 h-3" />
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
+                      <div className="p-4">
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                          <span className="text-xs font-bold text-emerald-400 uppercase">Verified Today</span>
+                        </div>
 
-              {/* Gym Card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="group relative cursor-pointer"
-                onClick={() => navigate('/nearby')}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/30 to-violet-500/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-2xl" />
-                
-                <div className="relative bg-white/95 backdrop-blur-sm rounded-2xl overflow-hidden shadow-xl border-2 border-indigo-200 group-hover:border-indigo-400 transition-all">
-                  <div className="absolute top-3 right-3 z-20 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-2.5 py-1 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    VERIFIED
-                  </div>
+                        <h3 className="text-base font-black text-white mb-1 group-hover:text-indigo-300 transition-colors">
+                          {place.title}
+                        </h3>
 
-                  <div className="relative h-40 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&auto=format&fit=crop"
-                      alt="Modern Gym"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1.5">
-                      <Dumbbell className="w-3 h-3 text-indigo-600" />
-                      <span className="text-xs font-bold text-gray-900">Gym</span>
-                    </div>
-                  </div>
+                        <div className="flex items-center gap-1 text-xs text-slate-300 mb-2">
+                          <MapPin className="w-3 h-3 text-indigo-400" />
+                          <span>{place.area}</span>
+                        </div>
 
-                  <div className="p-4">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                      <span className="text-xs font-bold text-green-600 uppercase">Verified Today</span>
-                    </div>
-                    
-                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-indigo-600 transition-colors">
-                      PowerFit Wellness
-                    </h3>
-                    
-                    <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-                      <MapPin className="w-3 h-3" />
-                      <span>Koramangala</span>
-                    </div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="flex items-center gap-0.5">
+                            <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                            <span className="text-xs font-bold text-white">{place.rating}</span>
+                          </div>
+                          <span className="text-xs text-slate-400">{place.reviews} reviews</span>
+                        </div>
 
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs font-bold text-gray-900">4.7</span>
-                      </div>
-                      <span className="text-xs text-gray-500">203 reviews</span>
-                    </div>
+                        <div className="bg-white/5 border border-white/10 rounded-lg p-2.5 mb-3">
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            <TrendingUp className="w-3 h-3 text-indigo-400" />
+                            <span className="text-xs font-bold text-indigo-200">Locally Verified</span>
+                          </div>
+                          <p className="text-xs text-slate-300 mb-1.5">{place.note}</p>
+                          <div className="text-xs">
+                            <span className="text-indigo-300 font-black">{place.price}</span>
+                          </div>
+                        </div>
 
-                    <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-2 mb-3">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <TrendingUp className="w-3 h-3 text-indigo-600" />
-                        <span className="text-xs font-bold text-indigo-900">Locally Verified</span>
-                      </div>
-                      <p className="text-xs text-gray-700 mb-1.5">
-                        Modern equipment & clean facilities
-                      </p>
-                      <div className="text-xs text-gray-600">
-                        <span className="text-indigo-600 font-black">₹1,500/month</span>
+                        <button
+                          type="button"
+                          className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-md"
+                        >
+                          <CheckCircle className="w-3 h-3" />
+                          View Details
+                        </button>
                       </div>
                     </div>
-
-                    <button className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-md">
-                      <CheckCircle className="w-3 h-3" />
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Neighborhood Card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="group relative cursor-pointer"
-                onClick={() => navigate('/nearby')}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-violet-500/30 to-purple-500/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-2xl" />
-                
-                <div className="relative bg-white/95 backdrop-blur-sm rounded-2xl overflow-hidden shadow-xl border-2 border-violet-200 group-hover:border-violet-400 transition-all">
-                  <div className="absolute top-3 right-3 z-20 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-2.5 py-1 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    VERIFIED
-                  </div>
-
-                  <div className="relative h-40 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=400&auto=format&fit=crop"
-                      alt="Modern Neighborhood"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1.5">
-                      <Home className="w-3 h-3 text-violet-600" />
-                      <span className="text-xs font-bold text-gray-900">Area</span>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                      <span className="text-xs font-bold text-green-600 uppercase">Verified Today</span>
-                    </div>
-                    
-                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-violet-600 transition-colors">
-                      HSR Layout
-                    </h3>
-                    
-                    <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-                      <MapPin className="w-3 h-3" />
-                      <span>South Bangalore</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs font-bold text-gray-900">4.8</span>
-                      </div>
-                      <span className="text-xs text-gray-500">187 reviews</span>
-                    </div>
-
-                    <div className="bg-violet-50 border border-violet-200 rounded-lg p-2 mb-3">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <TrendingUp className="w-3 h-3 text-violet-600" />
-                        <span className="text-xs font-bold text-violet-900">Locally Verified</span>
-                      </div>
-                      <p className="text-xs text-gray-700 mb-1.5">
-                        Safe area with great connectivity
-                      </p>
-                      <div className="text-xs text-gray-600">
-                        <span className="text-violet-600 font-black">₹15K-30K rent</span>
-                      </div>
-                    </div>
-
-                    <button className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-md">
-                      <CheckCircle className="w-3 h-3" />
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Hotel Card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.7 }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="group relative cursor-pointer"
-                onClick={() => navigate('/nearby')}
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/30 to-indigo-500/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-2xl" />
-                
-                <div className="relative bg-white/95 backdrop-blur-sm rounded-2xl overflow-hidden shadow-xl border-2 border-purple-200 group-hover:border-purple-400 transition-all">
-                  <div className="absolute top-3 right-3 z-20 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-2.5 py-1 rounded-full text-xs font-black shadow-lg flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    VERIFIED
-                  </div>
-
-                  <div className="relative h-40 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&auto=format&fit=crop"
-                      alt="Modern Hotel"
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                    <div className="absolute bottom-2 left-2 bg-white/95 backdrop-blur-sm px-2 py-1 rounded-lg flex items-center gap-1.5">
-                      <Home className="w-3 h-3 text-purple-600" />
-                      <span className="text-xs font-bold text-gray-900">Hotel</span>
-                    </div>
-                  </div>
-
-                  <div className="p-4">
-                    <div className="flex items-center gap-1.5 mb-1.5">
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                      <span className="text-xs font-bold text-green-600 uppercase">Verified Today</span>
-                    </div>
-                    
-                    <h3 className="text-base font-black text-gray-900 mb-1 group-hover:text-purple-600 transition-colors">
-                      Zenith Stays
-                    </h3>
-                    
-                    <div className="flex items-center gap-1 text-xs text-gray-600 mb-2">
-                      <MapPin className="w-3 h-3" />
-                      <span>Whitefield</span>
-                    </div>
-
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center gap-0.5">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="text-xs font-bold text-gray-900">4.6</span>
-                      </div>
-                      <span className="text-xs text-gray-500">142 reviews</span>
-                    </div>
-
-                    <div className="bg-purple-50 border border-purple-200 rounded-lg p-2 mb-3">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <TrendingUp className="w-3 h-3 text-purple-600" />
-                        <span className="text-xs font-bold text-purple-900">Locally Verified</span>
-                      </div>
-                      <p className="text-xs text-gray-700 mb-1.5">
-                        Clean rooms & excellent service
-                      </p>
-                      <div className="text-xs text-gray-600">
-                        <span className="text-purple-600 font-black">₹2,500/night</span>
-                      </div>
-                    </div>
-
-                    <button className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-2 rounded-lg font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-md">
-                      <CheckCircle className="w-3 h-3" />
-                      View Details
-                    </button>
-                  </div>
-                </div>
-              </motion.div>
+                  </motion.div>
+                );
+              })}
             </div>
 
             {/* View All Button */}
@@ -632,7 +473,7 @@ export function LandingPageWithMap() {
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1, type: 'spring' }}
-        className="fixed bottom-6 right-6 z-50"
+        className="fixed bottom-6 left-6 z-50"
       >
         <Link
           to="/admin"

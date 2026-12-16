@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Upload, X, CheckCircle, Camera, MapPin } from 'lucide-react';
+import { toast } from 'sonner';
 
 const mockTaskDetails: Record<string, any> = {
   '1': {
@@ -66,24 +67,23 @@ export function LocalUploadPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate upload
     setTimeout(() => {
       setIsSubmitting(false);
-      alert('Verification submitted successfully! Credits will be added to your account within 24 hours.');
+      toast.success('Verification submitted! Credits will be added within 24 hours.');
       navigate('/local/tasks');
-    }, 2000);
+    }, 1000);
   };
 
   if (!task) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100">
         <Navbar />
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Task Not Found</h2>
+          <div className="text-center bg-white/5 border border-white/10 rounded-3xl p-8">
+            <h2 className="text-2xl font-bold text-white mb-4">Task Not Found</h2>
             <button
               onClick={() => navigate('/local/tasks')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-xl font-semibold"
             >
               Back to Tasks
             </button>
@@ -95,40 +95,37 @@ export function LocalUploadPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100">
       <Navbar />
-      
-      <div className="flex-1 bg-gray-50 py-12">
+
+      <div className="flex-1 py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Task Header */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">{task.placeName}</h1>
-            <div className="flex items-center text-gray-600 mb-2">
-              <MapPin className="w-4 h-4 mr-2" />
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6 mb-6">
+            <h1 className="text-2xl font-bold text-white mb-2">{task.placeName}</h1>
+            <div className="flex items-center text-slate-300 mb-3">
+              <MapPin className="w-4 h-4 mr-2 text-indigo-400" />
               {task.address}
             </div>
-            <span className="inline-block bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+            <span className="inline-block bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-sm px-3 py-1 rounded-full">
               {task.placeType}
             </span>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Photo Upload */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="font-bold text-xl text-gray-900 mb-4 flex items-center">
-                <Camera className="w-5 h-5 mr-2" />
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
+              <h2 className="font-bold text-xl text-white mb-2 flex items-center">
+                <Camera className="w-5 h-5 mr-2 text-indigo-400" />
                 Upload Photos
               </h2>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-slate-300 mb-4">
                 Upload at least 5 clear photos showing different aspects of the location
               </p>
 
-              {/* Upload Area */}
               <label className="block">
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors cursor-pointer">
-                  <Upload className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-600 mb-2">Click to upload or drag and drop</p>
-                  <p className="text-sm text-gray-500">JPG, PNG (max 10MB each)</p>
+                <div className="border-2 border-dashed border-white/20 rounded-2xl p-8 text-center hover:border-indigo-400 transition-colors cursor-pointer bg-white/5">
+                  <Upload className="w-12 h-12 text-indigo-400 mx-auto mb-3" />
+                  <p className="text-slate-200 mb-1">Click to upload or drag and drop</p>
+                  <p className="text-sm text-slate-400">JPG, PNG (max 10MB each)</p>
                 </div>
                 <input
                   type="file"
@@ -139,12 +136,11 @@ export function LocalUploadPage() {
                 />
               </label>
 
-              {/* Uploaded Files Preview */}
               {uploadedFiles.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {uploadedFiles.map((file, index) => (
                     <div key={index} className="relative group">
-                      <div className="aspect-square rounded-lg bg-gray-200 overflow-hidden">
+                      <div className="aspect-square rounded-xl bg-slate-900 overflow-hidden border border-white/10">
                         <img
                           src={URL.createObjectURL(file)}
                           alt={`Upload ${index + 1}`}
@@ -158,27 +154,26 @@ export function LocalUploadPage() {
                       >
                         <X className="w-4 h-4" />
                       </button>
-                      <p className="text-xs text-gray-600 mt-1 truncate">{file.name}</p>
+                      <p className="text-xs text-slate-300 mt-1 truncate">{file.name}</p>
                     </div>
                   ))}
                 </div>
               )}
 
               {uploadedFiles.length > 0 && (
-                <div className="mt-4 text-sm text-gray-600">
+                <div className="mt-4 text-sm text-slate-300">
                   {uploadedFiles.length} photo{uploadedFiles.length !== 1 ? 's' : ''} uploaded
-                  {uploadedFiles.length < 5 && ` (minimum 5 required)`}
+                  {uploadedFiles.length < 5 && ' (minimum 5 required)'}
                 </div>
               )}
             </div>
 
-            {/* Verification Checklist */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="font-bold text-xl text-gray-900 mb-4 flex items-center">
-                <CheckCircle className="w-5 h-5 mr-2" />
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
+              <h2 className="font-bold text-xl text-white mb-2 flex items-center">
+                <CheckCircle className="w-5 h-5 mr-2 text-emerald-400" />
                 Verification Checklist
               </h2>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-slate-300 mb-4">
                 Check off what you verified at the location
               </p>
 
@@ -186,42 +181,40 @@ export function LocalUploadPage() {
                 {checklistItems.map(item => (
                   <label
                     key={item}
-                    className="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+                    className="flex items-center p-3 bg-white/5 border border-white/10 rounded-xl cursor-pointer hover:bg-white/10 transition-colors"
                   >
                     <input
                       type="checkbox"
                       checked={checklist[item] || false}
                       onChange={() => toggleChecklistItem(item)}
-                      className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                      className="w-5 h-5 accent-indigo-500 rounded"
                     />
-                    <span className="ml-3 text-gray-900">{item}</span>
+                    <span className="ml-3 text-slate-200">{item}</span>
                     {checklist[item] && (
-                      <CheckCircle className="w-5 h-5 text-green-600 ml-auto" />
+                      <CheckCircle className="w-5 h-5 text-emerald-400 ml-auto" />
                     )}
                   </label>
                 ))}
               </div>
             </div>
 
-            {/* Additional Notes */}
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <h2 className="font-bold text-xl text-gray-900 mb-4">Additional Notes</h2>
-              <p className="text-sm text-gray-600 mb-4">
+            <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-6">
+              <h2 className="font-bold text-xl text-white mb-2">Additional Notes</h2>
+              <p className="text-sm text-slate-300 mb-4">
                 Share any important observations or concerns
               </p>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="E.g., The WiFi speed was slower than advertised, or the neighborhood was quieter than expected..."
+                placeholder="E.g., The WiFi speed was slower than advertised..."
                 rows={5}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 bg-white/10 border border-white/15 rounded-xl text-white placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 outline-none"
               />
             </div>
 
-            {/* Guidelines */}
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <h3 className="font-semibold text-yellow-900 mb-2">Verification Guidelines</h3>
-              <ul className="text-sm text-yellow-800 space-y-1 list-disc list-inside">
+            <div className="bg-amber-500/15 border border-amber-400/30 rounded-2xl p-4">
+              <h3 className="font-semibold text-amber-200 mb-2">Verification Guidelines</h3>
+              <ul className="text-sm text-amber-100/80 space-y-1 list-disc list-inside">
                 <li>Take clear, well-lit photos from multiple angles</li>
                 <li>Be honest and objective in your observations</li>
                 <li>Do not share personal information or contact details</li>
@@ -229,19 +222,18 @@ export function LocalUploadPage() {
               </ul>
             </div>
 
-            {/* Submit Button */}
             <div className="flex gap-4">
               <button
                 type="button"
                 onClick={() => navigate('/local/tasks')}
-                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 py-3 rounded-lg font-semibold transition-colors"
+                className="flex-1 bg-white/10 hover:bg-white/15 border border-white/15 text-white py-3.5 rounded-xl font-semibold transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting || uploadedFiles.length < 5}
-                className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-3 rounded-lg font-semibold transition-colors"
+                className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-50 text-white py-3.5 rounded-xl font-semibold transition-all"
               >
                 {isSubmitting ? 'Submitting...' : 'Submit Verification'}
               </button>

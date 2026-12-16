@@ -336,11 +336,11 @@ export function PermissionResetGuide({ onClose, onTryAgain }: PermissionResetGui
           {/* Action Buttons */}
           <div className="flex gap-3 pt-4 border-t border-white/10">
             <button
-              onClick={() => window.open('/diagnostics', '_blank')}
-              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-all"
+              onClick={onTryAgain}
+              className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-xl flex items-center justify-center gap-2 transition-all"
             >
-              <Settings className="w-5 h-5" />
-              Open Full Diagnostics
+              <RefreshCw className="w-5 h-5" />
+              Retry Camera Check
             </button>
             <button
               onClick={onClose}

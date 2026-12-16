@@ -184,16 +184,68 @@ export function ReportPage() {
   const navigate = useNavigate();
   const report = mockReportData[id || '1'];
 
+  const getInsightIcon = (status: string) => {
+    switch (status) {
+      case 'positive':
+        return <CheckCircle className="w-5 h-5 text-emerald-400" />;
+      case 'warning':
+        return <AlertCircle className="w-5 h-5 text-amber-400" />;
+      case 'negative':
+        return <XCircle className="w-5 h-5 text-rose-400" />;
+      default:
+        return null;
+    }
+  };
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `${report.placeName} — LOCALZ Verification Report`,
+          text: report.summary,
+          url: shareUrl,
+        });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareUrl);
+        alert('Report link copied to clipboard!');
+      }
+    } catch {
+      // Ignore cancelled share dialog
+    }
+  };
+
+  const handleDownload = () => {
+    const content = [
+      `LOCALZ Verification Report: ${report.placeName}`,
+      `Location: ${report.address}`,
+      `Trust Score: ${report.trustScore}/100`,
+      `Verified On: ${report.verificationDate}`,
+      '',
+      `Summary: ${report.summary}`,
+      '',
+      'Insights:',
+      ...report.insights.map((i: any) => `- [${i.status.toUpperCase()}] ${i.category}: ${i.comment}`),
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${report.placeName.toLowerCase().replace(/\s+/g, '-')}-report.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (!report) {
     return (
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100">
         <Navbar />
-        <div className="flex-1 flex items-center justify-center">
-          <div className="text-center">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">Report Not Found</h2>
+        <div className="flex-1 flex items-center justify-center px-4">
+          <div className="text-center bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8">
+            <h2 className="text-2xl font-bold text-white mb-4">Report Not Found</h2>
             <button
               onClick={() => navigate('/dashboard')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-semibold transition-all"
             >
               Back to Dashboard
             </button>
@@ -204,56 +256,53 @@ export function ReportPage() {
     );
   }
 
-  const getInsightIcon = (status: string) => {
-    switch (status) {
-      case 'positive':
-        return <CheckCircle className="w-5 h-5 text-green-600" />;
-      case 'warning':
-        return <AlertCircle className="w-5 h-5 text-yellow-600" />;
-      case 'negative':
-        return <XCircle className="w-5 h-5 text-red-600" />;
-      default:
-        return null;
-    }
-  };
-
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100">
       <Navbar />
       
-      <div className="flex-1 bg-gray-50 py-12">
+      <div className="flex-1 py-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Button */}
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors group"
+            className="flex items-center gap-2 text-slate-300 hover:text-white mb-6 transition-colors group"
           >
-            <div className="p-2 rounded-full bg-white shadow-md group-hover:shadow-lg group-hover:bg-gradient-to-r group-hover:from-pink-600 group-hover:to-red-600 transition-all">
-              <ArrowLeft className="w-5 h-5 group-hover:text-white transition-colors" />
+            <div className="p-2 rounded-full bg-white/10 border border-white/10 shadow-md group-hover:bg-gradient-to-r group-hover:from-indigo-600 group-hover:to-purple-600 transition-all">
+              <ArrowLeft className="w-5 h-5 text-white transition-colors" />
             </div>
             <span className="font-semibold">Back</span>
           </button>
 
           {/* Header */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-6 mb-6">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">{report.placeName}</h1>
-                <div className="flex items-center text-gray-600 mb-2">
-                  <MapPin className="w-4 h-4 mr-2" />
+                <h1 className="text-3xl font-bold text-white mb-2">{report.placeName}</h1>
+                <div className="flex items-center text-slate-300 mb-2">
+                  <MapPin className="w-4 h-4 mr-2 text-indigo-400" />
                   {report.address}
                 </div>
-                <div className="flex items-center text-gray-600 text-sm">
-                  <Calendar className="w-4 h-4 mr-2" />
+                <div className="flex items-center text-slate-400 text-sm">
+                  <Calendar className="w-4 h-4 mr-2 text-indigo-400" />
                   Verified on {new Date(report.verificationDate).toLocaleDateString()}
                 </div>
               </div>
               <div className="flex gap-2">
-                <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                  <Share2 className="w-5 h-5 text-gray-600" />
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  title="Share report"
+                  className="p-2.5 bg-white/10 border border-white/15 rounded-xl hover:bg-white/15 transition-colors"
+                >
+                  <Share2 className="w-5 h-5 text-slate-200" />
                 </button>
-                <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                  <Download className="w-5 h-5 text-gray-600" />
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  title="Download report"
+                  className="p-2.5 bg-white/10 border border-white/15 rounded-xl hover:bg-white/15 transition-colors"
+                >
+                  <Download className="w-5 h-5 text-slate-200" />
                 </button>
               </div>
             </div>
@@ -265,57 +314,57 @@ export function ReportPage() {
           </div>
 
           {/* Image Carousel */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h2 className="font-bold text-xl text-gray-900 mb-4">Verification Photos</h2>
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-6 mb-6">
+            <h2 className="font-bold text-xl text-white mb-4">Verification Photos</h2>
             <ImageCarousel images={report.images} />
           </div>
 
           {/* AI Summary */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-            <h2 className="font-bold text-xl text-gray-900 mb-3">AI Summary</h2>
-            <p className="text-gray-700 leading-relaxed">{report.summary}</p>
+          <div className="bg-indigo-500/15 border border-indigo-400/30 rounded-3xl p-6 mb-6">
+            <h2 className="font-bold text-xl text-white mb-3">AI Summary</h2>
+            <p className="text-slate-200 leading-relaxed">{report.summary}</p>
           </div>
 
           {/* Detailed Insights */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h2 className="font-bold text-xl text-gray-900 mb-4">Detailed Insights</h2>
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-6 mb-6">
+            <h2 className="font-bold text-xl text-white mb-4">Detailed Insights</h2>
             <div className="space-y-4">
               {report.insights.map((insight: any, index: number) => (
-                <div key={index} className="border-l-4 border-gray-300 pl-4 py-2">
+                <div key={index} className="border-l-4 border-indigo-500/60 bg-white/5 rounded-r-xl pl-4 pr-4 py-3">
                   <div className="flex items-center mb-2">
                     {getInsightIcon(insight.status)}
-                    <h3 className="font-semibold text-gray-900 ml-2">{insight.category}</h3>
+                    <h3 className="font-semibold text-white ml-2">{insight.category}</h3>
                   </div>
-                  <p className="text-gray-700 text-sm">{insight.comment}</p>
+                  <p className="text-slate-300 text-sm">{insight.comment}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Verifier Info */}
-          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-            <h2 className="font-bold text-xl text-gray-900 mb-4">Verified By</h2>
+          <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-6 mb-6">
+            <h2 className="font-bold text-xl text-white mb-4">Verified By</h2>
             <div className="flex items-start">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold mr-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-xl font-bold mr-4">
                 {report.verifier.name.charAt(0)}
               </div>
               <div className="flex-1">
                 <div className="flex items-center mb-1">
-                  <h3 className="font-semibold text-gray-900 mr-2">{report.verifier.name}</h3>
+                  <h3 className="font-semibold text-white mr-2">{report.verifier.name}</h3>
                   {report.verifier.verified && (
                     <span title="Verified Local">
-                      <CheckCircle className="w-5 h-5 text-blue-600" />
+                      <CheckCircle className="w-5 h-5 text-indigo-400" />
                     </span>
                   )}
                 </div>
-                <div className="flex items-center text-sm text-gray-600 mb-2">
-                  <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 mr-1" />
+                <div className="flex items-center text-sm text-slate-300 mb-2">
+                  <Star className="w-4 h-4 text-yellow-400 fill-yellow-400 mr-1" />
                   <span className="font-medium">{report.verifier.rating}</span>
                   <span className="mx-2">•</span>
                   <User className="w-4 h-4 mr-1" />
                   <span>{report.verifier.totalVerifications} verifications</span>
                 </div>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-slate-400">
                   Trusted local verifier with extensive experience in the {report.city} area.
                 </p>
               </div>
@@ -326,13 +375,13 @@ export function ReportPage() {
           <div className="flex gap-4">
             <button
               onClick={() => navigate('/dashboard')}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-900 py-3 rounded-lg font-semibold transition-colors"
+              className="flex-1 bg-white/10 hover:bg-white/15 border border-white/15 text-white py-3.5 rounded-xl font-semibold transition-colors"
             >
               Back to Dashboard
             </button>
             <button
               onClick={() => navigate('/request')}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-colors"
+              className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white py-3.5 rounded-xl font-semibold transition-all shadow-lg shadow-indigo-500/25"
             >
               Request Another Verification
             </button>

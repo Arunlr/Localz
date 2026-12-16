@@ -112,7 +112,7 @@ export function CameraPermissionModal({ isOpen, onClose, onAllow, onDeny }: Came
               Camera Access Required
             </h2>
             <p className="text-gray-600 leading-relaxed">
-              LOCALS needs access to your camera to capture verification photos in real-time
+              LOCALZ needs access to your camera to capture verification photos in real-time
             </p>
           </div>
 

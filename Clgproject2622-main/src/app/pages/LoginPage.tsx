@@ -212,7 +212,7 @@ export function LoginPage() {
               transition={{ delay: 0.3 }}
               className="text-4xl font-black bg-gradient-to-r from-purple-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent mb-2"
             >
-              LOCALS
+              LOCALZ
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -398,7 +398,7 @@ export function LoginPage() {
               {/* Additional Links */}
               <div className="mt-6 text-center space-y-3">
                 <button
-                  onClick={() => alert('Password reset functionality coming soon! Please contact support at support@locals.com')}
+                  onClick={() => alert('Password reset functionality coming soon! Please contact support at support@localz.com')}
                   className="text-sm text-purple-300 hover:text-purple-200 transition-colors font-medium"
                 >
                   Forgot Password?
@@ -452,7 +452,7 @@ export function LoginPage() {
         initial={{ opacity: 0, scale: 0 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 1, type: 'spring' }}
-        className="fixed bottom-6 right-6 z-50"
+        className="fixed bottom-6 left-6 z-50"
       >
         <Link
           to="/admin"

@@ -177,7 +177,7 @@ export function SignUpPage() {
             transition={{ delay: 0.3 }}
             className="text-center text-5xl font-black bg-gradient-to-r from-purple-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent mb-2 tracking-wide"
           >
-            LOCALS
+            LOCALZ
           </motion.h1>
 
           <motion.p
@@ -443,17 +443,6 @@ export function SignUpPage() {
           </motion.p>
         </motion.div>
       </div>
-
-      {/* Floating Help Button */}
-      <motion.button
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 1, type: "spring", stiffness: 200 }}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-full shadow-2xl shadow-purple-500/50 flex items-center justify-center text-white font-bold text-xl z-20 transition-all group"
-      >
-        <span className="group-hover:scale-110 transition-transform">?</span>
-        <div className="absolute -top-1 -right-1 w-4 h-4 bg-indigo-500 rounded-full border-2 border-purple-950"></div>
-      </motion.button>
     </div>
   );
 }

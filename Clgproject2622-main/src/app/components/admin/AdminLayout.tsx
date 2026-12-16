@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import {
-  LayoutDashboard, Users, UserCheck, MessageSquare, Brain,
-  Gift, CreditCard, FileText, Bell, Settings, LogOut,
-  Search, Menu, X, Sun, Moon, Activity, Server, Zap
+  LayoutDashboard, Users, UserCheck, Brain,
+  Gift, Bell, LogOut,
+  Search, Menu, X, Server, Zap
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -13,21 +14,23 @@ interface AdminLayoutProps {
 
 export function AdminLayout({ children }: AdminLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isDarkMode, setIsDarkMode] = useState(true);
   const [showNotifications, setShowNotifications] = useState(false);
 
   const navItems = [
     { path: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/admin/users', icon: Users, label: 'Users' },
     { path: '/admin/contributors', icon: UserCheck, label: 'Contributors' },
-    { path: '/admin/reviews', icon: MessageSquare, label: 'Reviews' },
     { path: '/admin/ai-moderation', icon: Brain, label: 'AI Moderation' },
     { path: '/admin/rewards', icon: Gift, label: 'Rewards' },
-    { path: '/admin/transactions', icon: CreditCard, label: 'Transactions' },
-    { path: '/admin/analytics', icon: FileText, label: 'Reports' },
-    { path: '/admin/settings', icon: Settings, label: 'Settings' },
   ];
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   const notifications = [
     { id: 1, text: 'New suspicious review detected', type: 'warning', time: '2m ago' },
@@ -55,7 +58,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   <Zap className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h1 className="text-xl font-bold text-white">LOCALZ.COM</h1>
+                  <h1 className="text-xl font-bold text-white">LOCALZ</h1>
                   <p className="text-xs text-cyan-400">AI Admin Panel</p>
                 </div>
               </div>
@@ -92,7 +95,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
             {/* Logout */}
             <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/10 bg-slate-900/80 backdrop-blur-xl">
-              <button className="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 w-full transition-all">
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 w-full transition-all"
+              >
                 <LogOut className="w-5 h-5" />
                 <span className="font-medium">Logout</span>
               </button>
@@ -144,17 +150,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 <span className="text-sm text-blue-400 font-medium">99.9%</span>
               </div>
 
-              {/* Theme Toggle */}
-              <button
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className="p-2 hover:bg-white/10 rounded-lg transition-all"
+              {/* Back to App */}
+              <Link
+                to="/home"
+                className="px-3 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs font-semibold text-slate-300 transition-all"
               >
-                {isDarkMode ? (
-                  <Sun className="w-5 h-5 text-gray-400" />
-                ) : (
-                  <Moon className="w-5 h-5 text-gray-400" />
-                )}
-              </button>
+                View App
+              </Link>
 
               {/* Notifications */}
               <div className="relative">
