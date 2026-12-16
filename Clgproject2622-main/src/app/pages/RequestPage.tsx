@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { CheckCircle, MapPin, Sparkles } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { submitVerificationRequest } from '@/services/localzApi';
 import { toast } from 'sonner';
 
 export function RequestPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
-    city: '',
+    city: user?.city || '',
     placeType: '',
     placeName: '',
     address: '',
@@ -45,15 +48,30 @@ export function RequestPage() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    if (!user?.id) {
+      toast.error('Please sign in first');
+      navigate('/');
+      return;
+    }
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast.success('Verification request submitted! Redirecting to dashboard...');
+    try {
+      setIsSubmitting(true);
+      await submitVerificationRequest(user.id, {
+        city: formData.city.trim(),
+        placeType: formData.placeType,
+        placeName: formData.placeName.trim(),
+        address: formData.address.trim(),
+        priorities: formData.priorities,
+      });
+      toast.success('Verification request saved!');
       navigate('/dashboard');
-    }, 1000);
+    } catch (err: any) {
+      toast.error(err?.message || 'Failed to submit verification request');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

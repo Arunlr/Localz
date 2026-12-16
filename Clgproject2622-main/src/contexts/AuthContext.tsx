@@ -1,70 +1,55 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { supabase, callServer } from '../utils/supabase/client';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { supabase, callServer, isSupabaseConfigured } from '../utils/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
 
-const FALLBACK_USER_KEY = 'locals_fallback_user';
-
-interface AppUser {
+export interface AppUser {
   id: string;
   email?: string;
   name?: string;
-  role?: string;
-  isOfflineSession?: boolean;
+  phone?: string;
+  city?: string;
+  role: 'user' | 'verifier' | 'admin';
+  createdAt?: string;
 }
 
 interface AuthContextType {
   user: AppUser | null;
   session: Session | null;
   loading: boolean;
-  signUp: (email: string, password: string, name?: string, phone?: string) => Promise<{ data: any; error: any }>;
-  signIn: (email: string, password: string) => Promise<{ data: any; error: any }>;
+  isConfigured: boolean;
+  signUp: (
+    email: string,
+    password: string,
+    name?: string,
+    phone?: string
+  ) => Promise<{ data: any; error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ data: any; error: Error | null }>;
   signOut: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-function toAppUser(user: User): AppUser {
+function normalizeRole(role?: unknown): 'user' | 'verifier' | 'admin' {
+  if (role === 'admin' || role === 'verifier') return role;
+  return 'user';
+}
+
+function toAppUser(authUser: User, serverProfile?: any): AppUser {
   return {
-    id: user.id,
-    email: user.email,
-    name: user.user_metadata?.name || user.email?.split('@')[0],
-    role: user.user_metadata?.role || 'user',
-    isOfflineSession: false,
+    id: authUser.id,
+    email: serverProfile?.email || authUser.email,
+    name:
+      serverProfile?.name ||
+      authUser.user_metadata?.name ||
+      authUser.email?.split('@')[0] ||
+      'User',
+    phone: serverProfile?.phone || authUser.user_metadata?.phone || '',
+    city: serverProfile?.city || 'Bangalore',
+    role: normalizeRole(serverProfile?.role ?? authUser.user_metadata?.role),
+    createdAt: serverProfile?.createdAt || authUser.created_at,
   };
-}
-
-function createFallbackSession(email?: string, name?: string) {
-  const safeEmail = email || 'demo@localz.com';
-  const fallbackUser: AppUser = {
-    id: 'demo-user-123',
-    email: safeEmail,
-    name: name || safeEmail.split('@')[0] || 'Demo Contributor',
-    role: 'user',
-    isOfflineSession: true,
-  };
-  const fallbackSession: any = {
-    access_token: null,
-    user: {
-      id: fallbackUser.id,
-      email: fallbackUser.email,
-    },
-  };
-  try {
-    localStorage.setItem(FALLBACK_USER_KEY, JSON.stringify(fallbackUser));
-  } catch {
-    // Ignore storage quota/sandbox errors
-  }
-  return { user: fallbackUser, session: fallbackSession };
-}
-
-function loadFallbackUser(): AppUser | null {
-  try {
-    const raw = localStorage.getItem(FALLBACK_USER_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as AppUser;
-  } catch {
-    return null;
-  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -72,142 +57,201 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const loadFullProfile = useCallback(async (authUser: User | null) => {
+    if (!authUser) {
+      setUser(null);
+      return;
+    }
+
+    try {
+      const me = await callServer('/users/me');
+      setUser(toAppUser(authUser, me?.user));
+    } catch {
+      // Fall back to verified JWT metadata if KV profile is unavailable
+      setUser(toAppUser(authUser));
+    }
+  }, []);
+
   useEffect(() => {
     let mounted = true;
 
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      return;
+    }
+
     supabase.auth
       .getSession()
-      .then(({ data: { session } }) => {
+      .then(async ({ data: { session: currentSession } }) => {
         if (!mounted) return;
-        if (session?.user) {
-          setSession(session);
-          setUser(toAppUser(session.user));
+        setSession(currentSession);
+        if (currentSession?.user) {
+          await loadFullProfile(currentSession.user);
         } else {
-          const savedFallback = loadFallbackUser();
-          setSession(null);
-          setUser(savedFallback);
+          setUser(null);
         }
-        setLoading(false);
+        if (mounted) setLoading(false);
       })
       .catch(() => {
         if (!mounted) return;
-        const savedFallback = loadFallbackUser();
         setSession(null);
-        setUser(savedFallback);
+        setUser(null);
         setLoading(false);
       });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
       if (!mounted) return;
+      setSession(nextSession);
       if (nextSession?.user) {
-        try {
-          localStorage.removeItem(FALLBACK_USER_KEY);
-        } catch {
-          // ignore
-        }
-        setSession(nextSession);
-        setUser(toAppUser(nextSession.user));
+        await loadFullProfile(nextSession.user);
       } else {
-        setSession(null);
-        setUser(loadFallbackUser());
+        setUser(null);
       }
-      setLoading(false);
+      if (mounted) setLoading(false);
     });
 
     return () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [loadFullProfile]);
 
-  // Sign up via backend using service role key (auto-confirms email)
   const signUp = async (email: string, password: string, name?: string, phone?: string) => {
+    if (!isSupabaseConfigured) {
+      return {
+        data: null,
+        error: new Error('Supabase is not configured. Check your environment variables.'),
+      };
+    }
+
     try {
-      const data = await callServer('/auth/signup', {
-        method: 'POST',
-        body: JSON.stringify({ email, password, name, phone }),
+      // Try backend Edge Function signup first (auto-confirms email and initializes KV profile)
+      let createdViaServer = false;
+      try {
+        const serverRes = await callServer('/auth/signup', {
+          method: 'POST',
+          body: JSON.stringify({ email, password, name, phone }),
+        });
+        if (serverRes && serverRes.error) {
+          return { data: null, error: new Error(serverRes.error) };
+        }
+        createdViaServer = true;
+      } catch (serverErr: any) {
+        const msg = (serverErr?.message || '').toLowerCase();
+        // If user already exists or validation failed, bubble that error immediately
+        if (msg.includes('already') || msg.includes('registered') || msg.includes('password')) {
+          return { data: null, error: new Error(serverErr.message) };
+        }
+      }
+
+      if (createdViaServer) {
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (signInError) {
+          return { data: null, error: signInError };
+        }
+        if (signInData.user) {
+          await loadFullProfile(signInData.user);
+        }
+        return { data: signInData, error: null };
+      }
+
+      // Direct Supabase Auth signup fallback if Edge Function route is unavailable
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name: name || email.split('@')[0],
+            phone: phone || '',
+            role: 'user',
+          },
+        },
       });
-
-      if (data && data.error) throw new Error(data.error);
-
-      // Sign in immediately after server creates the user
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) throw signInError;
-      return { data: signInData, error: null };
+      if (error) {
+        return { data: null, error };
+      }
+      if (data.user && data.session) {
+        await loadFullProfile(data.user);
+      }
+      return { data, error: null };
     } catch (err: any) {
-      console.warn('Sign up unavailable, activating local preview session:', err?.message || err);
-      const fallback = createFallbackSession(email, name);
-      setUser(fallback.user);
-      setSession(fallback.session);
-      return { data: fallback, error: null };
+      return {
+        data: null,
+        error: new Error(err?.message || 'Unable to create account. Please try again.'),
+      };
     }
   };
 
   const signIn = async (email: string, password: string) => {
+    if (!isSupabaseConfigured) {
+      return {
+        data: null,
+        error: new Error('Supabase is not configured. Check your environment variables.'),
+      };
+    }
+
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        const errorMsg = (error.message || '').toLowerCase();
-        const isInvalidCreds =
-          errorMsg.includes('invalid login') || errorMsg.includes('invalid credentials');
-        const isNetworkError =
-          error.name === 'AuthRetryableFetchError' ||
-          errorMsg.includes('failed to fetch') ||
-          errorMsg.includes('network');
-
-        if (isInvalidCreds) {
-          try {
-            const signupRes = await signUp(email, password, email.split('@')[0] || 'Test User', '9876543210');
-            if (signupRes && !signupRes.error) {
-              return signupRes;
-            }
-          } catch {
-            // Fall through to local preview session
-          }
-        } else if (isNetworkError) {
-          console.warn('Auth server unreachable, activating local preview session.');
-        } else {
-          console.warn('Auth sign-in fallback activated:', error.message);
-        }
-
-        const fallback = createFallbackSession(email);
-        setUser(fallback.user);
-        setSession(fallback.session);
-        return { data: fallback, error: null };
+        return { data: null, error };
       }
-
-      try {
-        localStorage.removeItem(FALLBACK_USER_KEY);
-      } catch {
-        // ignore
+      setSession(data.session);
+      if (data.user) {
+        await loadFullProfile(data.user);
       }
       return { data, error: null };
     } catch (err: any) {
-      console.warn('Network error during sign-in, activating local preview session:', err?.message || err);
-      const fallback = createFallbackSession(email);
-      setUser(fallback.user);
-      setSession(fallback.session);
-      return { data: fallback, error: null };
+      return {
+        data: null,
+        error: new Error(err?.message || 'Sign in failed. Please check your connection.'),
+      };
     }
   };
 
   const signOut = async () => {
     try {
-      localStorage.removeItem(FALLBACK_USER_KEY);
-    } catch {
-      // ignore
-    }
-    try {
       await supabase.auth.signOut();
-    } catch {
-      // Ignore network sign-out failures in offline preview mode
+    } finally {
+      setUser(null);
+      setSession(null);
     }
-    setUser(null);
-    setSession(null);
+  };
+
+  const resetPassword = async (email: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: new Error('Supabase is not configured.') };
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/`,
+    });
+    return { error: error ? new Error(error.message) : null };
+  };
+
+  const refreshProfile = async () => {
+    if (session?.user) {
+      await loadFullProfile(session.user);
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        loading,
+        isConfigured: isSupabaseConfigured,
+        signUp,
+        signIn,
+        signOut,
+        resetPassword,
+        refreshProfile,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

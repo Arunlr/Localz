@@ -1,18 +1,27 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router';
-import { Mail, Lock, Eye, EyeOff, CheckCircle, X, MapPin, Shield } from 'lucide-react';
+import { useNavigate, useLocation, Link } from 'react-router';
+import { Mail, Lock, Eye, EyeOff, CheckCircle, X, MapPin, Compass } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const location = useLocation();
+  const { signIn, resetPassword, user } = useAuth();
+  const redirectTo = (location.state as { from?: string } | null)?.from || '/home';
   const [emailOrUsername, setEmailOrUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; auth?: string }>({});
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    if (user) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [user, navigate, redirectTo]);
 
   // Floating particles data
   const particles = Array.from({ length: 20 }, (_, i) => ({
@@ -81,8 +90,9 @@ export function LoginPage() {
       }
 
       if (data?.user) {
-        // Navigate to home page after successful login
-        navigate('/home');
+        navigate(redirectTo, { replace: true });
+      } else {
+        setIsLoading(false);
       }
     } catch (err) {
       setErrors({
@@ -398,37 +408,37 @@ export function LoginPage() {
               {/* Additional Links */}
               <div className="mt-6 text-center space-y-3">
                 <button
-                  onClick={() => alert('Password reset functionality coming soon! Please contact support at support@localz.com')}
+                  type="button"
+                  onClick={async () => {
+                    if (!emailOrUsername || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailOrUsername)) {
+                      setErrors({ email: 'Enter your email above to receive a password reset link' });
+                      return;
+                    }
+                    const { error } = await resetPassword(emailOrUsername);
+                    if (error) {
+                      setErrors({ auth: error.message });
+                    } else {
+                      toast.success('Password reset email sent. Check your inbox.');
+                    }
+                  }}
                   className="text-sm text-purple-300 hover:text-purple-200 transition-colors font-medium"
                 >
                   Forgot Password?
                 </button>
                 <div className="text-sm text-gray-300">
-                  Don't have an account?{' '}
+                  Don&apos;t have an account?{' '}
                   <Link to="/local/signup" className="text-purple-400 hover:text-purple-300 font-semibold transition-colors">
                     Sign Up
                   </Link>
                 </div>
 
-                {/* Admin Shortcut */}
                 <div className="pt-4 border-t border-white/10">
                   <Link
-                    to="/admin"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 text-cyan-400 rounded-lg hover:from-cyan-500/30 hover:to-blue-500/30 hover:border-cyan-400/50 transition-all font-medium text-sm group"
+                    to="/home"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 border border-white/15 text-slate-200 rounded-lg hover:bg-white/15 transition-all font-medium text-sm"
                   >
-                    <Shield className="w-4 h-4 group-hover:rotate-12 transition-transform" />
-                    Admin Panel Access
-                    <motion.div
-                      className="w-2 h-2 bg-cyan-400 rounded-full"
-                      animate={{
-                        scale: [1, 1.2, 1],
-                        opacity: [1, 0.5, 1],
-                      }}
-                      transition={{
-                        duration: 2,
-                        repeat: Infinity,
-                      }}
-                    />
+                    <Compass className="w-4 h-4 text-indigo-400" />
+                    Browse Public Places
                   </Link>
                 </div>
               </div>
@@ -446,43 +456,6 @@ export function LoginPage() {
           </motion.p>
         </motion.div>
       </div>
-
-      {/* Floating Admin Shortcut Button */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, type: 'spring' }}
-        className="fixed bottom-6 left-6 z-50"
-      >
-        <Link
-          to="/admin"
-          className="group relative flex items-center gap-3 px-5 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-full shadow-2xl shadow-cyan-500/50 hover:shadow-cyan-500/70 hover:scale-105 transition-all"
-        >
-          <motion.div
-            animate={{
-              rotate: [0, 10, -10, 0],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            <Shield className="w-5 h-5" />
-          </motion.div>
-          <span className="font-bold text-sm">Admin Access</span>
-          <motion.div
-            className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"
-            animate={{
-              scale: [1, 1.3, 1],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-            }}
-          />
-        </Link>
-      </motion.div>
     </div>
   );
 }

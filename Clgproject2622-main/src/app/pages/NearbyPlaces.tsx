@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -10,7 +10,8 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { PlaceCard } from '../components/PlaceCard';
 import { PlaceDetailModal } from '../components/nearby/PlaceDetailModal';
-import { getMockNearbyPlaces } from '../data/nearbyPlacesData';
+import { calculateDistance, getMockNearbyPlaces } from '../data/nearbyPlacesData';
+import { fetchAllPlaces } from '@/services/localzApi';
 import type { Place, PlaceType } from '../types/place';
 
 const TYPE_META: Record<
@@ -60,11 +61,48 @@ export default function NearbyPlaces() {
   const [maxDistance, setMaxDistance] = useState(10);
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
   const [dietFilter, setDietFilter] = useState<'all' | 'veg' | 'non-veg'>('all');
+  const [remotePlaces, setRemotePlaces] = useState<Place[]>([]);
 
-  const allPlaces = useMemo(
-    () => getMockNearbyPlaces(latitude, longitude),
-    [latitude, longitude]
-  );
+  useEffect(() => {
+    fetchAllPlaces()
+      .then((list) => {
+        const normalized: Place[] = list.map((p) => {
+          const lat = Number(p.latitude) || latitude;
+          const lon = Number(p.longitude) || longitude;
+          return {
+            id: p.id,
+            name: p.name,
+            type: (p.type as PlaceType) || 'other',
+            rating: p.rating || 0,
+            verificationCount: p.verificationCount || 0,
+            distance: calculateDistance(latitude, longitude, lat, lon),
+            latitude: lat,
+            longitude: lon,
+            address: p.address,
+            price: p.price,
+            verified: Boolean(p.verified),
+            trending: Boolean(p.trending),
+            recentlyVerified: true,
+            image: p.image || 'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=400&auto=format&fit=crop',
+            amenities: p.amenities || [],
+            description: p.description || `${p.name} in ${p.city}`,
+            hours: p.hours || 'Open daily',
+            phone: p.phone || 'Not listed',
+            dietType: p.dietType,
+          };
+        });
+        setRemotePlaces(normalized);
+      })
+      .catch(() => {
+        // Keep local directory if remote fetch fails
+      });
+  }, [latitude, longitude]);
+
+  const allPlaces = useMemo(() => {
+    const local = getMockNearbyPlaces(latitude, longitude);
+    const seen = new Set(remotePlaces.map((p) => p.id));
+    return [...remotePlaces, ...local.filter((p) => !seen.has(p.id))];
+  }, [latitude, longitude, remotePlaces]);
 
   const sortPlaces = (list: Place[]) =>
     [...list].sort((a, b) => {

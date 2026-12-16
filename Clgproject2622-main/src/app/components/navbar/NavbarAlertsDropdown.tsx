@@ -1,13 +1,22 @@
-import { Award, Bell, CheckCircle, Eye, MapPinned, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Bell, CheckCircle, Sparkles, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import type { NotificationRecord } from '@/services/localzApi';
 
 interface NavbarAlertsDropdownProps {
   isOpen: boolean;
+  notifications: NotificationRecord[];
+  onMarkRead: (id: string) => void;
   onClose: () => void;
   onViewAll: () => void;
 }
 
-export function NavbarAlertsDropdown({ isOpen, onClose, onViewAll }: NavbarAlertsDropdownProps) {
+export function NavbarAlertsDropdown({
+  isOpen,
+  notifications,
+  onMarkRead,
+  onClose,
+  onViewAll,
+}: NavbarAlertsDropdownProps) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -29,72 +38,42 @@ export function NavbarAlertsDropdown({ isOpen, onClose, onViewAll }: NavbarAlert
           </div>
 
           <div className="max-h-[420px] overflow-y-auto divide-y divide-white/10">
-            <div className="p-4 hover:bg-white/5 transition-colors cursor-pointer">
-              <div className="flex gap-3">
-                <div className="w-11 h-11 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <CheckCircle className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-white text-sm">New Verification Complete!</h4>
-                    <span className="text-xs text-slate-400">2m ago</span>
-                  </div>
-                  <p className="text-sm text-slate-300 mt-1">
-                    Your verification for <span className="font-semibold text-white">The Oberoi Hotel</span> was approved.
-                  </p>
-                  <div className="inline-flex items-center gap-1 bg-amber-500/20 border border-amber-400/30 px-2.5 py-0.5 rounded-full mt-2">
-                    <Award className="w-3 h-3 text-amber-400" />
-                    <span className="text-xs font-bold text-amber-300">+50 Credits</span>
-                  </div>
-                </div>
+            {notifications.length === 0 ? (
+              <div className="p-6 text-center text-sm text-slate-400">
+                No notifications yet. Submit a review or verification request to receive status updates.
               </div>
-            </div>
-
-            <div className="p-4 hover:bg-white/5 transition-colors cursor-pointer">
-              <div className="flex gap-3">
-                <div className="w-11 h-11 bg-gradient-to-br from-orange-500 to-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-white text-sm">Place You Verified is Trending</h4>
-                    <span className="text-xs text-slate-400">1h ago</span>
+            ) : (
+              notifications.map((notif) => (
+                <button
+                  key={notif.id}
+                  type="button"
+                  onClick={() => onMarkRead(notif.id)}
+                  className={`w-full text-left p-4 hover:bg-white/5 transition-colors flex gap-3 ${
+                    notif.isRead ? 'opacity-65' : ''
+                  }`}
+                >
+                  <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    {notif.type === 'moderation' ? (
+                      <CheckCircle className="w-5 h-5 text-white" />
+                    ) : (
+                      <Sparkles className="w-5 h-5 text-white" />
+                    )}
                   </div>
-                  <p className="text-sm text-slate-300 mt-1">
-                    <span className="font-semibold text-white">FitZone Gym, Koramangala</span> helped 127 people today.
-                  </p>
-                  <div className="inline-flex items-center gap-1 bg-orange-500/20 border border-orange-400/30 px-2.5 py-0.5 rounded-full mt-2">
-                    <Eye className="w-3 h-3 text-orange-400" />
-                    <span className="text-xs font-bold text-orange-300">127 Views</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-bold text-white text-sm">{notif.title}</h4>
+                      {!notif.isRead && (
+                        <span className="w-2 h-2 rounded-full bg-indigo-400 flex-shrink-0 mt-1.5" />
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-300 mt-1">{notif.message}</p>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      {new Date(notif.createdAt).toLocaleString()}
+                    </p>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 hover:bg-white/5 transition-colors cursor-pointer">
-              <div className="flex gap-3">
-                <div className="w-11 h-11 bg-gradient-to-br from-indigo-500 to-cyan-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <MapPinned className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4 className="font-bold text-white text-sm">New Verification Task Near You</h4>
-                    <span className="text-xs text-slate-400">3h ago</span>
-                  </div>
-                  <p className="text-sm text-slate-300 mt-1">
-                    A hotel in <span className="font-semibold text-white">Indiranagar (1.2km)</span> needs verification.
-                  </p>
-                  <div className="flex items-center gap-2 mt-2">
-                    <span className="inline-flex items-center gap-1 bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 rounded-full text-xs font-bold text-emerald-300">
-                      <Sparkles className="w-3 h-3" /> High Priority
-                    </span>
-                    <span className="bg-indigo-500/20 border border-indigo-400/30 px-2 py-0.5 rounded-full text-xs font-bold text-indigo-300">
-                      ₹200 Reward
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+                </button>
+              ))
+            )}
           </div>
 
           <div className="bg-slate-950/70 px-6 py-3 border-t border-white/10">
@@ -102,7 +81,7 @@ export function NavbarAlertsDropdown({ isOpen, onClose, onViewAll }: NavbarAlert
               onClick={onViewAll}
               className="w-full text-center text-sm font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
             >
-              View Dashboard Alerts →
+              View Dashboard Updates →
             </button>
           </div>
         </motion.div>

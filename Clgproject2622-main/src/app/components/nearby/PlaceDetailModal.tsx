@@ -1,7 +1,9 @@
-import { CheckCircle, Clock, MapPin, Navigation, Phone, Shield, Star, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle, Clock, MapPin, Navigation, Phone, Shield, Star, X, MessageSquare, AlertTriangle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router';
 import { ImageWithFallback } from '../figma/ImageWithFallback';
+import { fetchPlaceReviews, type ReviewRecord } from '@/services/localzApi';
 import type { Place } from '../../types/place';
 
 interface PlaceDetailModalProps {
@@ -11,6 +13,30 @@ interface PlaceDetailModalProps {
 
 export function PlaceDetailModal({ place, onClose }: PlaceDetailModalProps) {
   const navigate = useNavigate();
+  const [reviews, setReviews] = useState<ReviewRecord[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(false);
+
+  useEffect(() => {
+    if (!place?.id) {
+      setReviews([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingReviews(true);
+    fetchPlaceReviews(place.id)
+      .then((list) => {
+        if (!cancelled) setReviews(list);
+      })
+      .catch(() => {
+        if (!cancelled) setReviews([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingReviews(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [place?.id]);
 
   return (
     <AnimatePresence>
@@ -94,6 +120,51 @@ export function PlaceDetailModal({ place, onClose }: PlaceDetailModalProps) {
                 </div>
               </div>
 
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 text-indigo-400" />
+                  Submitted Community Reviews ({reviews.length})
+                </h3>
+                {loadingReviews ? (
+                  <p className="text-xs text-slate-400">Loading reviews...</p>
+                ) : reviews.length === 0 ? (
+                  <p className="text-xs text-slate-400 bg-white/5 border border-white/10 rounded-xl p-3">
+                    No Supabase reviews submitted for this place yet. Be the first to review it!
+                  </p>
+                ) : (
+                  <div className="space-y-2.5 max-h-48 overflow-y-auto pr-1">
+                    {reviews.map((rev) => (
+                      <div key={rev.id} className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white">{rev.authorName}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="text-amber-400 font-bold">{rev.rating}/5 ★</span>
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                                rev.status === 'approved'
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : rev.status === 'flagged'
+                                  ? 'bg-amber-500/20 text-amber-300'
+                                  : 'bg-indigo-500/20 text-indigo-300'
+                              }`}
+                            >
+                              {rev.status}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="text-slate-300">{rev.reviewText}</p>
+                        {rev.status === 'flagged' && (
+                          <p className="text-amber-300 flex items-center gap-1 text-[11px]">
+                            <AlertTriangle className="w-3 h-3" />
+                            Flagged by AI check (risk {rev.aiRiskScore}/100)
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <button
                   onClick={() => {
@@ -108,12 +179,19 @@ export function PlaceDetailModal({ place, onClose }: PlaceDetailModalProps) {
                 <button
                   onClick={() => {
                     onClose();
-                    navigate('/request');
+                    navigate('/add-review', {
+                      state: {
+                        placeId: place.id,
+                        placeName: place.name,
+                        placeType: place.type,
+                        address: place.address,
+                      },
+                    });
                   }}
                   className="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all"
                 >
                   <Shield className="w-4 h-4" />
-                  Request Live Verification
+                  Write a Review
                 </button>
               </div>
             </div>

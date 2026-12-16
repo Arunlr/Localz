@@ -128,7 +128,7 @@ export function SignUpPage() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.3 }}
-        onClick={() => navigate('/local/login')}
+        onClick={() => navigate('/')}
         className="fixed top-8 left-8 bg-white/10 hover:bg-white/15 backdrop-blur-sm border border-white/20 hover:border-white/30 text-white px-4 py-2.5 rounded-xl transition-all flex items-center gap-2 group z-20"
       >
         <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
@@ -210,7 +210,7 @@ export function SignUpPage() {
                     Click the link in the email to confirm your account and complete signup.
                   </p>
                   <button
-                    onClick={() => navigate('/local/login')}
+                    onClick={() => navigate('/')}
                     className="mt-4 px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-semibold transition-all"
                   >
                     Go to Login
@@ -421,7 +421,7 @@ export function SignUpPage() {
                   Already have an account?{' '}
                   <button
                     type="button"
-                    onClick={() => navigate('/local/login')}
+                    onClick={() => navigate('/')}
                     className="text-purple-300 hover:text-purple-200 font-semibold transition-colors"
                   >
                     Sign In

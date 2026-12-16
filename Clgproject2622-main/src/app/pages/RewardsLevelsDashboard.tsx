@@ -11,38 +11,39 @@ import {
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { useAuth } from '../../contexts/AuthContext';
-import { useUserStats } from '../../hooks/useSupabase';
+import { fetchUserStatsAndTrust } from '../../services/localzApi';
 import { levels, rewardTypes, tasks, leaderboard } from '../data/rewardsData';
+import { toast } from 'sonner';
 
 export default function RewardsLevelsDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { stats, loading: statsLoading, error: statsError, updateStats } = useUserStats(user?.id || null);
+  const [stats, setStats] = useState<any>({ xp: 0, credits: 0, trustScore: 40, level: 1, verificationCount: 0, streak: 0 });
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
-  // Initialize default stats if backend returns empty
   useEffect(() => {
-    if (!statsLoading && stats && Object.keys(stats).length === 0) {
-      // Set initial demo stats
-      updateStats({
-        level: 2,
-        xp: 450,
-        trustScore: 87,
-        totalEarnings: 12450,
-        monthlyEarnings: 3200,
-        verificationCount: 8,
-        streak: 12
-      });
+    if (!user?.id) {
+      setStats({ xp: 0, credits: 0, trustScore: 40, level: 1, verificationCount: 0, streak: 0 });
+      return;
     }
-  }, [statsLoading, stats]);
+    setStatsLoading(true);
+    fetchUserStatsAndTrust(user.id)
+      .then((res) => {
+        setStats(res.stats);
+        setStatsError(null);
+      })
+      .catch((err) => setStatsError(err?.message || 'Unable to load rewards data'))
+      .finally(() => setStatsLoading(false));
+  }, [user?.id]);
 
-  // Use stats from backend or defaults
-  const currentLevel = stats?.level || 2;
-  const xp = stats?.xp || 450;
-  const trustScore = stats?.trustScore || 87;
-  const totalEarnings = stats?.totalEarnings || 12450;
-  const monthlyEarnings = stats?.monthlyEarnings || 3200;
-  const verificationCount = stats?.verificationCount || 8;
-  const streak = stats?.streak || 12;
+  const currentLevel = stats?.level || 1;
+  const xp = stats?.xp || 0;
+  const trustScore = stats?.trustScore || 40;
+  const totalEarnings = stats?.credits || 0;
+  const monthlyEarnings = stats?.credits || 0;
+  const verificationCount = stats?.reviewCount || 0;
+  const streak = stats?.streak || 0;
 
   // Show loading state
   if (statsLoading) {
@@ -847,7 +848,7 @@ export default function RewardsLevelsDashboard() {
                 Learn More
               </motion.button>
               <motion.button
-                onClick={() => alert("Successfully joined the LOCALZ verification waitlist! You'll be notified when new verification open calls launch in your city.")}
+                onClick={() => toast.success("You're on the LOCALZ contributor updates list!")}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="px-6 py-3 bg-gray-800 border border-gray-600 text-white font-bold rounded-xl cursor-pointer"

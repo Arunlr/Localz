@@ -1,4 +1,5 @@
 import { RouterProvider } from 'react-router';
+import { Toaster } from 'sonner';
 import { router } from './routes';
 import { Chatbot } from './components/Chatbot';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -13,6 +14,7 @@ function App() {
       <AuthProvider>
         <RouterProvider router={router} />
         <Chatbot />
+        <Toaster richColors position="top-right" theme="dark" />
       </AuthProvider>
     </ErrorBoundary>
   );

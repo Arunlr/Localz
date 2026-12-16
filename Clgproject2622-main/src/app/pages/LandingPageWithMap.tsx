@@ -4,9 +4,11 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Search, MapPin, ArrowRight, CheckCircle, Star, Coffee, Pizza, Sparkles, TrendingUp, Mountain, Compass, Bike, Zap, Clock, Phone, Wifi, Users, Dumbbell, Home, Shield } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useAuth } from '@/contexts/AuthContext';
 
 export function LandingPageWithMap() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
@@ -468,42 +470,22 @@ export function LandingPageWithMap() {
 
       <Footer />
 
-      {/* Floating Admin Shortcut Button */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 1, type: 'spring' }}
-        className="fixed bottom-6 left-6 z-50"
-      >
-        <Link
-          to="/admin"
-          className="group relative flex items-center gap-3 px-5 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-full shadow-2xl shadow-cyan-500/50 hover:shadow-cyan-500/70 hover:scale-105 transition-all"
+      {user?.role === 'admin' && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.5, type: 'spring' }}
+          className="fixed bottom-6 left-6 z-50"
         >
-          <motion.div
-            animate={{
-              rotate: [0, 10, -10, 0],
-            }}
-            transition={{
-              duration: 2,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
+          <Link
+            to="/admin"
+            className="group relative flex items-center gap-3 px-5 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-full shadow-2xl shadow-cyan-500/50 hover:scale-105 transition-all"
           >
             <Shield className="w-5 h-5" />
-          </motion.div>
-          <span className="font-bold text-sm">Admin</span>
-          <motion.div
-            className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white"
-            animate={{
-              scale: [1, 1.3, 1],
-            }}
-            transition={{
-              duration: 1.5,
-              repeat: Infinity,
-            }}
-          />
-        </Link>
-      </motion.div>
+            <span className="font-bold text-sm">Admin</span>
+          </Link>
+        </motion.div>
+      )}
     </div>
   );
 }

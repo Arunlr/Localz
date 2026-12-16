@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { Bell, History, Menu, Navigation, Settings, Sparkles, User, X } from 'lucide-react';
+import { Bell, History, LogIn, Menu, Navigation, Settings, Shield, Sparkles, User, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import logoImage from 'figma:asset/631dfbc430742baae2d80970ce70de987ccbd36c.png';
 import { useAuth } from '@/contexts/AuthContext';
+import { fetchUserNotifications, markNotificationRead, type NotificationRecord } from '@/services/localzApi';
 import { navItems, type BadgeName } from '../data/navbarData';
 import { NavbarAlertsDropdown } from './navbar/NavbarAlertsDropdown';
 import { NavbarHistoryDropdown } from './navbar/NavbarHistoryDropdown';
@@ -22,6 +23,26 @@ export function Navbar() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [selectedBadge, setSelectedBadge] = useState<BadgeName | null>(null);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setNotifications([]);
+      return;
+    }
+    fetchUserNotifications(user.id)
+      .then(setNotifications)
+      .catch(() => setNotifications([]));
+  }, [user?.id, location.pathname]);
+
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  const handleMarkNotificationRead = async (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+    await markNotificationRead(id);
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -109,17 +130,41 @@ export function Navbar() {
                 <span>{isRequestingLocation ? 'Locating...' : 'Nearby'}</span>
               </button>
 
-              <Link
-                to="/account"
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all ${
-                  isActive('/account')
-                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25'
-                    : 'bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10'
-                }`}
-              >
-                <User className="w-4 h-4" />
-                <span>Account</span>
-              </Link>
+              {user ? (
+                <Link
+                  to="/account"
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+                    isActive('/account')
+                      ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25'
+                      : 'bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10'
+                  }`}
+                >
+                  <User className="w-4 h-4" />
+                  <span>{user.name || 'Account'}</span>
+                </Link>
+              ) : (
+                <Link
+                  to="/"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:from-indigo-500 hover:to-purple-500 transition-all"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Sign In</span>
+                </Link>
+              )}
+
+              {user?.role === 'admin' && (
+                <Link
+                  to="/admin"
+                  className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-all ${
+                    location.pathname.startsWith('/admin')
+                      ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/25'
+                      : 'bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30'
+                  }`}
+                >
+                  <Shield className="w-4 h-4" />
+                  <span>Admin</span>
+                </Link>
+              )}
 
               <div className="relative">
                 <button
@@ -156,12 +201,16 @@ export function Navbar() {
                 >
                   <Bell className="w-4 h-4" />
                   <span>Alerts</span>
-                  <span className="px-1.5 py-0.5 text-[10px] font-black bg-indigo-600 text-white rounded-full">
-                    3
-                  </span>
+                  {unreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 text-[10px] font-black bg-indigo-600 text-white rounded-full">
+                      {unreadCount}
+                    </span>
+                  )}
                 </button>
                 <NavbarAlertsDropdown
                   isOpen={isAlertsOpen}
+                  notifications={notifications}
+                  onMarkRead={handleMarkNotificationRead}
                   onClose={() => setIsAlertsOpen(false)}
                   onViewAll={() => {
                     setIsAlertsOpen(false);
